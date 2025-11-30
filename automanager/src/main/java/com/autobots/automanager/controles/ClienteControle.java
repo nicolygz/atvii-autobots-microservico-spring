@@ -14,7 +14,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.autobots.automanager.entidades.Cliente;
+import com.autobots.automanager.entidades.Documento;
+import com.autobots.automanager.entidades.Endereco;
+import com.autobots.automanager.entidades.Telefone;
 import com.autobots.automanager.modelos.AdicionadorLinkCliente;
+import com.autobots.automanager.modelos.AdicionadorLinkDocumento;
+import com.autobots.automanager.modelos.AdicionadorLinkEndereco;
+import com.autobots.automanager.modelos.AdicionadorLinkTelefone;
 import com.autobots.automanager.modelos.ClienteAtualizador;
 import com.autobots.automanager.modelos.ClienteSelecionador;
 import com.autobots.automanager.repositorios.ClienteRepositorio;
@@ -28,6 +34,15 @@ public class ClienteControle {
 	@Autowired
 	private AdicionadorLinkCliente adicionadorLink;
 
+	@Autowired
+	private AdicionadorLinkDocumento adicionadorLinkDocumento;
+
+	@Autowired
+	private AdicionadorLinkEndereco adicionadorLinkEndereco;
+
+	@Autowired
+	private AdicionadorLinkTelefone adicionadorLinkTelefone;
+
 	@GetMapping("/cliente/{id}")
 	public ResponseEntity<Cliente> obterCliente(@PathVariable long id) {
 		List<Cliente> clientes = repositorio.findAll();
@@ -37,9 +52,64 @@ public class ClienteControle {
 			return resposta;
 		} else {
 			adicionadorLink.adicionarLink(cliente);
-			ResponseEntity<Cliente> resposta = new ResponseEntity<Cliente>(cliente, HttpStatus.FOUND);
+			ResponseEntity<Cliente> resposta = new ResponseEntity<Cliente>(cliente, HttpStatus.OK);
 			return resposta;
 		}
+	}
+
+	@GetMapping("/cliente/{clienteId}/documento/{docId}")
+	public ResponseEntity<Documento> obterDocumento(@PathVariable long clienteId, @PathVariable long docId) {
+		List<Cliente> clientes = repositorio.findAll();
+		Cliente cliente = selecionador.selecionar(clientes, clienteId);
+		if (cliente == null) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+		Documento encontrado = null;
+		for (Documento doc : cliente.getDocumentos()) {
+			if (doc.getId() == docId) {
+				encontrado = doc;
+			}
+		}
+		if (encontrado == null) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+		adicionadorLinkDocumento.adicionarLink(encontrado);
+		return new ResponseEntity<>(encontrado, HttpStatus.OK);
+	}
+
+	@GetMapping("/cliente/{clienteId}/telefone/{telId}")
+	public ResponseEntity<Telefone> obterTelefone(@PathVariable long clienteId, @PathVariable long telId) {
+		List<Cliente> clientes = repositorio.findAll();
+		Cliente cliente = selecionador.selecionar(clientes, clienteId);
+		if (cliente == null) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+		Telefone encontrado = null;
+		for (Telefone tel : cliente.getTelefones()) {
+			if (tel.getId() == telId) {
+				encontrado = tel;
+			}
+		}
+		if (encontrado == null) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+		adicionadorLinkTelefone.adicionarLink(encontrado);
+		return new ResponseEntity<>(encontrado, HttpStatus.OK);
+	}
+
+	@GetMapping("/cliente/{clienteId}/endereco")
+	public ResponseEntity<Endereco> obterEndereco(@PathVariable long clienteId) {
+		List<Cliente> clientes = repositorio.findAll();
+		Cliente cliente = selecionador.selecionar(clientes, clienteId);
+		if (cliente == null) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+		Endereco endereco = cliente.getEndereco();
+		if (endereco == null) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+		adicionadorLinkEndereco.adicionarLink(endereco);
+		return new ResponseEntity<>(endereco, HttpStatus.OK);
 	}
 
 	@GetMapping("/clientes")
@@ -50,7 +120,7 @@ public class ClienteControle {
 			return resposta;
 		} else {
 			adicionadorLink.adicionarLink(clientes);
-			ResponseEntity<List<Cliente>> resposta = new ResponseEntity<>(clientes, HttpStatus.FOUND);
+			ResponseEntity<List<Cliente>> resposta = new ResponseEntity<>(clientes, HttpStatus.OK);
 			return resposta;
 		}
 	}

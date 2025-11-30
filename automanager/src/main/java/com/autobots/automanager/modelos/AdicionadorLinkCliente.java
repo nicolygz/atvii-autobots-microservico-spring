@@ -27,11 +27,18 @@ public class AdicionadorLinkCliente implements AdicionadorLink<Cliente> {
 
 	@Override
 	public void adicionarLink(Cliente objeto) {
-		Link linkProprio = WebMvcLinkBuilder
-				.linkTo(WebMvcLinkBuilder
-						.methodOn(ClienteControle.class)
-						.obterClientes())
-				.withRel("clientes");
-		objeto.add(linkProprio);
+		long id = objeto.getId();
+		Link linkSelf = WebMvcLinkBuilder
+			.linkTo(WebMvcLinkBuilder
+				.methodOn(ClienteControle.class)
+				.obterCliente(id))
+			.withSelfRel();
+		objeto.add(linkSelf);
+		Link linkLista = WebMvcLinkBuilder
+			.linkTo(WebMvcLinkBuilder
+				.methodOn(ClienteControle.class)
+				.obterClientes())
+			.withRel("clientes");
+		objeto.add(linkLista);
 	}
 }
